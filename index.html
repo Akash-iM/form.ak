@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css"/>
+  </head>
+  <body>
+    <form id="signupform" class="card">
+      <h1>Create account</h1>
+      <p class="sub">Please fill in the form below to create your account.</p>
+      <div class="field">
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name" placeholder="Enter your name" />
+        <span class="error" id="name-error"></span>
+      </div>
+
+      <div class="field">
+        <label for="email">Email:</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="Enter your email" />
+        <span class="error" id="email-error"></span>
+      </div>
+
+      <div class="field">
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" placeholder="Enter password" />
+        <span class="error" id="password-error"></span>
+      </div>
+
+      <div class="field">
+        <label for="confirm-password">Confirm Password:</label>
+        <input type="password" id="confirm-password" name="confirm-password" placeholder="Re-enter password" />
+        <span class="error" id="confirm-password-error"></span>
+      </div>
+
+      <button type="submit">Create Account</button>
+
+      <p id="successMsg">Account created successfully!</p>
+    </form>
+  </body>
+
+  <script>
+    const form = document.querySelector("#signupform");
+
+    const fields = {
+
+      name: {
+        input: document.querySelector("#name"),
+        error: document.querySelector("#name-error"),
+        validate: (value) =>
+          value.trim().length>= 3
+            ? ""
+            : "Username must be at least 3 characters long."
+      },
+      email: {
+        input: document.querySelector("#email"),
+        error: document.querySelector("#email-error"),
+        validate: (value) => {
+          const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          //regular expression for email validation
+          return pattern.test(value.trim())
+            ? ""
+            : "Please enter a valid email address.";
+        }
+      },
+
+
+      password: {
+        input: document.querySelector("#password"),
+        error: document.querySelector("#password-error"),
+        validate: (value) => {
+          if (value.length < 7) {
+            return "Password must be at least 7 characters long.";
+          }
+          if (!/[a-z]/.test(value)) {
+            return "Password must include a lowercase letter.";
+          }
+          if (!/[A-Z]/.test(value)) {
+            return "Password must include an uppercase letter.";
+          }
+          if (!/\d/.test(value)) {
+            return "Password must include a number.";
+          }
+          if (!/[^A-Za-z\d]/.test(value)) {
+            return "Password must include a special character.";
+          }
+          return "";
+        },
+      },
+      "confirm-password": {
+        input: document.querySelector("#confirm-password"),
+        error: document.querySelector("#confirm-password-error"),
+        validate: (value) =>
+          value === fields.password.input.value
+            ? ""
+            : "Passwords do not match.",
+      },
+    };
+
+    function validateField(key) {
+
+      const field = fields[key];
+
+      const message = field.validate(field.input.value);
+
+      field.error.textContent = message;
+
+      field.input.classList.remove("valid", "invalid");
+
+      field.input.classList.add(message ? "invalid" : "valid");
+
+      return message === ""; // Return true if valid, false if invalid
+    }
+
+    Object.keys(fields).forEach((key) => {
+
+      fields[key].input.addEventListener("input", () => {
+        validateField(key);
+      });
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+    const results = Object.keys(fields).map((key) => validateField(key));
+
+    const allValid = results.every((result) => result);
+
+    const successMsg = document.querySelector("#successMsg");
+
+    if (allValid) {
+        successMsg.style.display = "block";
+
+        form.reset();
+
+        
+        Object.values(fields).forEach((field) => {
+          field.input.classList.remove("valid", "invalid");
+          field.error.textContent = "";
+        });
+
+      setTimeout(() => {
+        successMsg.style.display = "none";
+      }, 3000);
+
+    } else {
+        successMsg.style.display = "none";
+    }
+    });
+  </script>
+</html>
